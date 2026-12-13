@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antiproportionale Zuordnung – Lernplan-Check</title>
+<style>
+  :root{
+    --blue:#2f6fde; --blue-soft:#eaf1fd; --ink:#1f2937; --muted:#6b7280; --line:#e3e8f0;
+    --ok:#16a34a; --ok-soft:#e7f7ec; --bad:#dc2626; --bad-soft:#fdecec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f7fc;color:var(--ink);line-height:1.6;font-size:17px}
+  header{background:var(--blue);color:#fff;padding:24px 20px}
+  .wrap{max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:1.6rem}
+  header p{margin:4px 0 0;opacity:.9}
+  main{padding:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  .howto ol{margin:6px 0 0;padding-left:22px}
+  .howto li{margin:4px 0}
+  .green{color:var(--ok);font-weight:700}
+  .teacher{font-size:.9rem;color:var(--muted);background:transparent;border-style:dashed}
+
+  details.help{background:var(--blue-soft);border:0}
+  details.help summary{font-weight:600;color:var(--blue)}
+  summary{cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";display:inline-block;transition:transform .2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  table{border-collapse:collapse;margin:10px 0;font-size:.95rem}
+  th,td{border:1px solid #cfd8e6;padding:4px 10px;text-align:center;background:#fff}
+  th{background:#f6f8fb}
+
+  .task{padding:0}
+  .task > summary{display:flex;align-items:center;gap:12px;padding:16px 20px}
+  .task > summary::before{content:none}
+  .nr{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+  .task.done .nr{background:var(--ok)}
+  .task.done .nr span{display:none}
+  .task.done .nr::after{content:"✓"}
+  .title{flex:1;font-weight:600}
+  .title small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+  .chev{color:var(--muted);transition:transform .2s}
+  .task[open] .chev{transform:rotate(90deg)}
+  .body{padding:0 20px 18px 66px}
+  .body p{margin:10px 0}
+  .q{display:inline-block;min-width:24px;font-weight:600}
+
+  input[type=text]{width:78px;padding:4px 6px;font-size:1rem;border:2px solid var(--line);border-radius:6px;text-align:center}
+  input.wide{width:150px}
+  input.ok{border-color:var(--ok);background:var(--ok-soft)}
+  input.bad{border-color:var(--bad);background:var(--bad-soft)}
+  button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:.95rem;cursor:pointer;margin-top:6px}
+  button:hover{filter:brightness(1.08)}
+  .fb{font-weight:600;margin-left:10px}
+  .note{color:var(--muted);font-size:.88rem}
+  .extra{color:var(--blue);font-weight:600;font-size:.8rem;margin-left:6px}
+
+  button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);margin-right:6px}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  #t1 .helpbar > button:first-child,#t4 .helpbar > button:first-child,#t6 .helpbar > button:first-child{display:none}
+  #t1 .helpbar .sl,#t4 .helpbar .sl,#t6 .helpbar .sl{margin-left:0}
+  .helpbar{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .helpbar .note{margin-left:4px}
+  .sl{margin:0 4px 0 8px;font-weight:600;color:var(--ok)}
+  button.part{padding:6px 12px;margin-right:4px}
+  button.part.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+  .box{display:none;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:.95rem}
+  .box.show{display:block}
+  .tip{background:#fff8e1;border-left:4px solid #f5b400}
+  .sol{background:var(--ok-soft);border-left:4px solid var(--ok)}
+  .notyet{background:#fff4e5;border-left:4px solid #f59e0b}
+  .sp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sp > div{background:#fff;border-radius:10px;padding:10px 12px}
+  .pill{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:.8rem;font-weight:700}
+  .flex-g{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:12px;background:#fff;border-radius:10px;padding:10px}
+  @media(max-width:560px){.sp{grid-template-columns:1fr}}
+  .grp{margin:14px 0}
+  .gh{font-weight:700;margin-bottom:4px}
+  .ln{display:grid;grid-template-columns:190px auto 1fr;align-items:center;gap:10px;padding:3px 0}
+  .ln .unit{color:var(--muted);font-size:.92rem}
+  @media(max-width:560px){.ln{grid-template-columns:130px auto 1fr}}
+  /* Tabs */
+  .wrap{max-width:1000px}
+  #tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px;position:sticky;top:0;z-index:5;background:#f4f7fc;padding:10px 0}
+  #tabs button{margin:0;min-width:0;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px;font-size:.85rem;line-height:1.25}
+  @media(max-width:700px){#tabs{grid-template-columns:repeat(4,1fr)}}
+  #tabs button.zusatz{border-style:dashed}
+  #tabs button b{font-size:1rem;color:var(--blue)}
+  #tabs button.active{border-color:var(--blue);background:var(--blue-soft)}
+  #tabs button.done{border-color:var(--ok)}
+  #tabs button.done b{color:var(--ok)}
+  #tabs button.done b::after{content:" ✓"}
+  .task{display:none}
+  .task.active{display:block;min-height:50vh}
+  .task > summary{pointer-events:none;padding-bottom:4px}
+  .task .nr{display:none}
+  .body{padding-left:20px!important}
+  .chev{display:none}
+  details.help{background:#fff}
+  #prevnext{display:flex;justify-content:space-between;margin-top:4px}
+  #prevnext button{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .merkheft{background:var(--blue-soft);border-color:#c9dafa;padding:0}
+  .merkheft > summary{padding:14px 20px;display:flex;flex-direction:column}
+  .merkheft > summary::before{content:none}
+  .mh-t{font-weight:700;color:var(--blue);font-size:1.1rem}
+  .mh-s{color:var(--muted);font-size:.85rem}
+  .merkheft .body{padding:0 20px 18px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+  .opt input{width:22px;height:22px;flex:none;margin-top:2px}
+  .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .start{font-style:italic;margin-bottom:6px}
+  textarea{width:100%;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;resize:vertical}
+  textarea.ok{border-color:var(--ok);background:var(--ok-soft)}
+  textarea.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .scfb{margin-top:4px}
+  .dts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;gap:16px;margin:10px 0}
+  @media(max-width:760px){.dts{grid-template-columns:1fr}}
+  .dtw{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .dt{display:grid;grid-template-columns:58px 1fr 1fr 58px;align-items:stretch}
+  .dt > *{display:flex;align-items:center;justify-content:center;min-height:0}
+  .dt .hd{font-weight:700;border-bottom:2px solid var(--ink);padding:4px}
+  .dt .c{padding:6px 4px;height:40px}
+  .dt input.cell{width:calc(100% - 8px);height:36px;border:2px solid var(--line);border-radius:6px;margin:2px 4px;text-align:center;font-size:1rem}
+  .dt > :nth-child(4n+2){border-right:2px solid var(--ink)}
+  .dt .sep{height:38px}
+  .opl,.opr{height:38px}
+  .opl > *,.opr > *{width:50px;height:32px;font-size:.95rem;text-align:center}
+  .dt{padding:0 2px}
+  .dt .op{border:2px dashed #9db6e8;border-radius:8px;background:#f7faff;padding:0}
+  .dt .op.given{display:grid;place-items:center;border-style:solid;border-color:var(--line);background:#f6f8fb;font-weight:600}
+  .dt .op.ok{border:2px solid var(--ok);background:var(--ok-soft)} .dt .op.bad{border:2px solid var(--bad);background:var(--bad-soft)}
+  .dt input.cell.ok{border-color:var(--ok);background:var(--ok-soft)} .dt input.cell.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .dts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dt input.tcell{width:calc(100% - 8px);height:36px;border:2px solid var(--line);border-radius:6px;margin:2px 4px;text-align:center;font-size:1rem}
+  .dt.fan .opl,.dt.fan .opr{height:auto}
+  .dt .hd{text-align:center;font-size:.9rem;line-height:1.2}
+  table.ht{border-collapse:collapse;margin:6px 0 10px}
+  table.ht th,table.ht td{border:1px solid #cfd8e6;padding:4px 6px;text-align:center;background:#fff;min-width:56px}
+  table.ht th{background:#eef3fb;text-align:left;white-space:nowrap}
+  table.ht.left td:first-child{text-align:left;max-width:520px}
+  table.ht input.tcell{width:64px;height:34px;border:2px solid var(--line);border-radius:6px;text-align:center;font-size:1rem}
+  input.tcell.ok{border-color:var(--ok)!important;background:var(--ok-soft)} input.tcell.bad{border-color:var(--bad)!important;background:var(--bad-soft)}
+  .dt input.tcell.ok{border-color:var(--ok);background:var(--ok-soft)}
+  s.wrong{color:var(--bad)}
+  .answer{min-height:52px;border:2px dashed #9db6e8;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;background:#f7faff;margin-bottom:8px}
+  .answer.ok{border:2px solid var(--ok);background:var(--ok-soft)} .answer.bad{border:2px solid var(--bad);background:var(--bad-soft)}
+  .pool{display:flex;flex-wrap:wrap;gap:6px}
+  button.chip{margin:0;background:#fff;color:var(--ink);border:2px solid #c9dafa;border-radius:999px;padding:8px 14px;font-size:.98rem}
+  .answer button.chip{background:var(--blue);color:#fff;border-color:var(--blue)}
+  /* Bogenpfeile wie im Buch */
+  .dt:not(.fan){grid-template-columns:74px 1fr 1fr 74px}
+  .dt:not(.fan) .opl,.dt:not(.fan) .opr{position:relative}
+  .dt:not(.fan) .opl{justify-content:flex-start}
+  .dt:not(.fan) .opr{justify-content:flex-end}
+  .dt:not(.fan) .opl::after,.dt:not(.fan) .opr::after{content:"";position:absolute;top:-18px;bottom:-18px;width:12px;border:2px solid #64748b;pointer-events:none}
+  .dt:not(.fan) .opl::after{right:6px;border-right:none;border-radius:14px 0 0 14px}
+  .dt:not(.fan) .opr::after{left:6px;border-left:none;border-radius:0 14px 14px 0}
+  .dt:not(.fan) .opl::before,.dt:not(.fan) .opr::before{content:"";position:absolute;bottom:-23px;border:5px solid transparent;pointer-events:none}
+  .dt:not(.fan) .opl::before{right:0;border-left:8px solid #64748b}
+  .dt:not(.fan) .opr::before{left:0;border-right:8px solid #64748b}
+  .dt:not(.fan) .opl > *,.dt:not(.fan) .opr > *{width:48px}
+  .dt.fan{grid-template-columns:96px 1fr 1fr 96px}
+  .dt.fan .opl,.dt.fan .opr{position:relative;height:40px}
+  .dt.fan .opl{justify-content:flex-start}.dt.fan .opr{justify-content:flex-end}
+  .dt.fan .opl > *,.dt.fan .opr > *{width:44px;height:30px}
+  .dt.fan .opl::after,.dt.fan .opr::after{content:"";position:absolute;bottom:18px;height:calc(40px * var(--k));width:calc(4px + 7px * var(--k));border:2px solid #64748b;pointer-events:none}
+  .dt.fan .opl::after{right:6px;border-right:none;border-radius:12px 0 0 12px}
+  .dt.fan .opr::after{left:6px;border-left:none;border-radius:0 12px 12px 0}
+  .dt.fan .opl::before,.dt.fan .opr::before{content:"";position:absolute;bottom:13px;border:5px solid transparent;pointer-events:none}
+  .dt.fan .opl::before{right:0;border-left:8px solid #64748b}
+  .dt.fan .opr::before{left:0;border-right:8px solid #64748b}
+  .dts.one{grid-template-columns:minmax(0,460px)}
+  .gapline{line-height:2.2;margin:4px 0 12px}
+  input.gapin{width:280px;text-align:left}
+  .dsol{margin:10px 0 4px}
+  .dsol button.small{margin-top:6px}
+  .grpcheck{display:inline-block;margin-top:8px}
+  button.small{padding:6px 14px;font-size:.9rem;background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  button.tipb{margin-left:6px}
+  .gtip{margin-top:8px}
+  .fb2{font-weight:600;margin-left:10px}
+  .task#t1 > .body > .grp,.task#t4 .grp,.task#t6 .grp{border-bottom:1px solid var(--line);padding-bottom:14px}
+  #progress{height:8px;background:#dfe6f2;border-radius:99px;overflow:hidden;margin-top:8px}
+  #bar{height:100%;width:0;background:var(--ok);transition:width .4s}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:6px 0 30px}
+  @media(max-width:560px){.body{padding-left:20px}}
+
+  /* ===== Mehr Kontrast ===== */
+  body{background:#e8eef7;color:#0f172a}
+  :root{--muted:#475569;--line:#cbd5e1}
+  header{background:#1e4fb8}
+  .card{border:1px solid #c3cfe0;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+  .howto2{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;background:#1e4fb8;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .ht-title{font-weight:800;font-size:1.1rem;align-self:center;margin-right:6px}
+  .howto2 .step{flex:1;min-width:170px;background:#fff;color:#0f172a;border-radius:10px;padding:8px 12px;font-weight:700;line-height:1.3}
+  .howto2 .step b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1e4fb8;color:#fff;margin-right:6px;font-size:.9rem}
+  .howto2 .step small{display:block;font-weight:500;color:#475569;margin-top:2px}
+  .howto2 .arrow{align-self:center;font-size:1.4rem;font-weight:700}
+  .howto2 .g{color:#15803d;font-weight:800}
+  .merkheft{background:#fff;border:2px solid #1e4fb8}
+  .mh-t{color:#1e4fb8}
+  #tabs{background:#e8eef7}
+  #tabs button{border:2px solid #b6c6de;background:#fff}
+  #tabs button b{color:#1e4fb8}
+  #tabs button span{color:#334155}
+  #tabs button.active{background:#1e4fb8;border-color:#1e4fb8}
+  #tabs button.active b,#tabs button.active span{color:#fff}
+  #tabs button.done{border-color:#16a34a;background:#f0fdf4}
+  #tabs button.done.active{background:#15803d;border-color:#15803d}
+  #tabs button.done.active b,#tabs button.done.active span{color:#fff}
+  .task > summary .title{font-size:1.25rem;color:#0f172a}
+  .task > summary .title small{font-size:.95rem;color:#475569}
+  .grp > .gh.nrh{background:#e3ecfb;border-left:5px solid #1e4fb8;padding:6px 12px;border-radius:6px;color:#0f172a;margin-bottom:10px}
+  .grp > .gh:not(.nrh){color:#0f172a;margin-bottom:6px}
+  .note{color:#475569}
+  input[type=text],textarea{border-color:#94a3b8}
+  .dt .op{border-color:#6b8fd6;background:#f4f8ff}
+  button{background:#1e4fb8}
+  button.ghost,button.small{border:2px solid #1e4fb8;color:#1e4fb8;font-weight:600}
+  .dtw{border:1px solid #c3cfe0}
+  table.ht th{background:#e3ecfb}
+  .tip{background:#fff7d6;border-left:5px solid #eab308;color:#0f172a}
+  .sol{border-left-width:5px}
+  #prevnext button{border:2px solid #1e4fb8;font-weight:600}
+  /* Erledigt: grün mit Krone */
+  #tabs button.done{background:#16a34a!important;border-color:#15803d!important;position:relative}
+  #tabs button.done b,#tabs button.done span{color:#fff!important}
+  #tabs button.done b::after{content:""}
+  #tabs button.done::after{content:"👑";position:absolute;top:-12px;right:-6px;font-size:1.35rem;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  #tabs button.done.active{background:#15803d!important;box-shadow:0 0 0 3px #bbf7d0}
+  #tabs{padding-top:16px}
+  .lsg{display:inline-block;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:6px;padding:0 7px;font-size:.78rem;font-weight:700;vertical-align:2px}
+  .dt .c.shown{color:#15803d;font-weight:700}
+  .dt .op.given.shown{color:#15803d;border-color:#86efac;background:#f0fdf4}
+  .dtw.showw{background:#fbfffc;border-color:#bbf7d0}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>Antiproportionale Zuordnung – Lernplan-Check</h1>
+  <p>Mathe · Klasse 7 · Vertretungsstunde</p>
+  <div id="progress"><div id="bar"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<div class="howto2">
+  <span class="ht-title">So geht's</span>
+  <span class="step"><b>1</b> Im Heft oder Arbeitsheft rechnen und begründen<small>Dreisatz, Rechenweg + Begründungen aufschreiben</small></span>
+  <span class="arrow">→</span>
+  <span class="step"><b>2</b> Ergebnis hier eintragen<small>und auf Prüfen tippen</small></span>
+  <span class="arrow">→</span>
+  <span class="step"><b>3</b> Rot? Nachrechnen<small>mit <span class="g">Grün</span> verbessern</small></span>
+</div>
+<details class="card merkheft" id="merk">
+  <summary><span class="mh-t">📒 Merkheft – Regel – Information</span><span class="mh-s">Dreisatz, Formel und Graph · zum Aufklappen antippen</span></summary><div class="body">
+  <p style="margin-bottom:4px">Beispiel Akkudauer: 30 min Aktivität am Tag → Akku hält 6 Tage. Wie lange hält er bei 18 min?</p>
+  <table>
+    <tr><th>Aktivität (min)</th><th>Akkudauer (Tage)</th><th style="background:#fff;border:0"></th></tr>
+    <tr><td>30</td><td>6</td><td style="border:0;text-align:left"></td></tr>
+    <tr><td>1</td><td>180</td><td style="border:0;text-align:left">: 30 links → <strong>· 30</strong> rechts</td></tr>
+    <tr><td>18</td><td>10</td><td style="border:0;text-align:left">· 18 links → <strong>: 18</strong> rechts</td></tr>
+  </table>
+  <p>Auf der rechten Seite rechnest du immer <strong>umgekehrt</strong>.</p>
+  <p><strong>Erkennen:</strong> Je mehr, desto weniger. Dem Doppelten wird die Hälfte zugeordnet.</p>
+
+  <p style="margin-bottom:4px"><strong>Die Formel: So kommst du darauf</strong></p>
+  <div class="sp">
+    <div><span class="pill">1</span> <strong>Schau in den Dreisatz.</strong><br>
+      In der mittleren Zeile steht: <strong>1 min → 180 Tage</strong>.<br>
+      Diese Zahl heißt <strong>p</strong>.<br>
+      <span class="note">👉 Trick: Bei <strong>x = 1</strong> kannst du p immer direkt ablesen.<br>
+      Steht x = 1 nicht in der Tabelle, rechnest du p aus, indem du die beiden Zahlen eines Paars malnimmst: 30 · 6 = 180.</span></div>
+    <div><span class="pill">2</span> <strong>Von 1 auf x rechnen.</strong><br>
+      Links rechnest du · x, also rechnest du rechts <strong>: x</strong>.<br>
+      Daraus wird die Formel: <strong>y = 180 : x</strong><br>
+      <span class="note">Allgemein: <strong>y = p : x</strong> &nbsp;bzw.&nbsp; <strong>p = x · y</strong></span><br>
+      <span class="note">Beispiel: 20 min → 180 : 20 = 9 Tage</span></div>
+  </div>
+  <p class="note" style="margin-top:6px">Kurz: 1. p bei x = 1 ablesen (oder x · y rechnen) → 2. Formel aufschreiben: y = p : x</p>
+
+  <div class="flex-g">
+    <svg viewBox="0 0 300 200" width="300" height="200" aria-label="Graph Akkudauer">
+      <line x1="34" y1="170" x2="290" y2="170" stroke="#374151"/><line x1="34" y1="170" x2="34" y2="12" stroke="#374151"/>
+      <g font-size="10" fill="#6b7280" text-anchor="middle">
+        <text x="56" y="184">10</text><text x="100" y="184">30</text><text x="144" y="184">50</text><text x="188" y="184">70</text><text x="232" y="184">90</text></g>
+      <g font-size="10" fill="#6b7280" text-anchor="end">
+        <text x="28" y="134">5</text><text x="28" y="98">10</text><text x="28" y="62">15</text></g>
+      <path id="hyp" fill="none" stroke="#2f6fde" stroke-width="2.5"/>
+      <g id="pts" fill="#b45309"></g>
+      <text x="290" y="197" font-size="10" text-anchor="end">Aktivität (min)</text>
+      <text x="40" y="20" font-size="10">Tage</text>
+    </svg>
+    <div>
+      <p style="margin:0 0 6px"><strong>So zeichnest du den Graphen</strong></p>
+      <ol style="margin:0 0 8px;padding-left:20px">
+        <li>Lege eine <strong>Wertetabelle</strong> an.</li>
+        <li>Zeichne die Achsen und beschrifte sie (x: Aktivität, y: Tage).</li>
+        <li>Trage jedes Wertepaar als <strong>Punkt</strong> ein.</li>
+        <li>Verbinde die Punkte <strong>freihand</strong> zu einer Kurve, nicht mit dem Lineal!</li>
+      </ol>
+      <p style="margin:0">Diese Kurve heißt <strong>Hyperbel</strong>. Sie ist keine Gerade und berührt die Achsen nie.</p>
+    </div>
+  </div>
+</div></details>
+<nav id="tabs"></nav>
+
+
+
+<details class="card task" id="t1">
+  <summary><div class="nr"><span>1</span></div><div class="title">Lernzeit kontrollieren: AB „Antiproportionale Zuordnungen“<small>Nr. 1, 2a, 4a und 5a prüfen · Rest: Lösungen zum Vergleichen</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="note" style="margin-bottom:8px">In die Kästchen schreibst du die Rechenschritte: <b>*</b> oder <b>·</b> für mal, <b>:</b> für geteilt (z. B. *5 oder :7).<br>Bei den Teilen mit <span class="lsg">Lösung</span> steht die Lösung zum Vergleichen schon da.</div><div class="grp"><div class="gh nrh">Nr. 1 Wie viele Minuten benötigen die vier Mädchen?</div><div class="dts"><div class="dtw"><div class="gh"></div><div class="dt fixed"><div></div><div class="hd">Personen</div><div class="hd">min</div><div></div><div></div><div class="c">2</div><div class="c">10</div><div></div><div class="opl"><div class="op given">· 2</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given">: 2</div></div><div></div><div class="c">4</div><input type="text" class="tcell" data-a="5"><div></div></div></div></div><div class="note" style="margin-top:6px">A: Den Antwortsatz schreibst du ins Heft bzw. aufs AB.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 1 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">Doppelt so viele Personen brauchen nur die <b>halbe</b> Zeit. Links *2 → rechts :2.</div></div><div class="grp"><div class="gh nrh">Nr. 2 Wie viel Zeit wird benötigt?</div><div class="dts"><div class="dtw"><div class="gh">a) Einpflanzen</div><div class="dt fixed"><div></div><div class="hd">Personen</div><div class="hd">min</div><div></div><div></div><div class="c">3</div><div class="c">60</div><div></div><div class="opl"><div class="op given">· 3</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given">: 3</div></div><div></div><div class="c">9</div><input type="text" class="tcell" data-a="20"><div></div></div></div><div class="dtw showw"><div class="gh">b) Bewässern <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Personen</div><div class="hd">min</div><div></div><div></div><div class="c">1</div><div class="c">20</div><div></div><div class="opl"><div class="op given shown">· 5</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 5</div></div><div></div><div class="c">5</div><div class="c shown">4</div><div></div></div></div><div class="dtw showw"><div class="gh">c) Umtopfen <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Personen</div><div class="hd">min</div><div></div><div></div><div class="c">2</div><div class="c">80</div><div></div><div class="opl"><div class="op given shown">· 5</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 5</div></div><div></div><div class="c">10</div><div class="c shown">16</div><div></div></div></div></div><div class="note" style="margin-top:6px">Vergleiche mit deinem AB und verbessere mit dem <b style="color:#15803d">grünen Stift</b>.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 2 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">a) Was du links rechnest, rechnest du rechts <b>umgekehrt</b>: links *3 → rechts :3.</div></div><div class="grp"><div class="gh nrh">Nr. 3 Wie lange reicht der Futtervorrat?</div><div class="dts"><div class="dtw showw"><div class="gh"> <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Tiere</div><div class="hd">Tage</div><div></div><div></div><div class="c">5</div><div class="c">6</div><div></div><div class="opl"><div class="op given shown">: 5</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">· 5</div></div><div></div><div class="c">1</div><div class="c">30</div><div></div><div class="opl"><div class="op given shown">· 6</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 6</div></div><div></div><div class="c">6</div><div class="c shown">5</div><div></div></div></div></div><div class="note">A: Das Futter reicht 5 Tage.</div><div class="note" style="margin-top:6px">Vergleiche mit deinem AB und verbessere mit dem <b style="color:#15803d">grünen Stift</b>.</div></div><div class="grp"><div class="gh nrh">Nr. 4 Wie lange reicht das Futter?</div><div class="dts"><div class="dtw"><div class="gh">a)</div><div class="dt fixed"><div></div><div class="hd">Tiger</div><div class="hd">Tage</div><div></div><div></div><div class="c">3</div><div class="c">8</div><div></div><div class="opl"><input type="text" class="op" data-f="0.3333333333333333"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="3"></div><div></div><div class="c">1</div><div class="c">24</div><div></div><div class="opl"><input type="text" class="op" data-f="4"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.25"></div><div></div><div class="c">4</div><input type="text" class="tcell" data-a="6"><div></div></div></div><div class="dtw showw"><div class="gh">b) <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Seehunde</div><div class="hd">Tage</div><div></div><div></div><div class="c">8</div><div class="c">10</div><div></div><div class="opl"><div class="op given shown">: 8</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">· 8</div></div><div></div><div class="c">1</div><div class="c shown">80</div><div></div><div class="opl"><div class="op given shown">· 20</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 20</div></div><div></div><div class="c">20</div><div class="c shown">4</div><div></div></div></div><div class="dtw showw"><div class="gh">c) <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Vögel</div><div class="hd">Tage</div><div></div><div></div><div class="c">700</div><div class="c">2</div><div></div><div class="opl"><div class="op given shown">: 7</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">· 7</div></div><div></div><div class="c">100</div><div class="c shown">14</div><div></div><div class="opl"><div class="op given shown">· 2</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 2</div></div><div></div><div class="c">200</div><div class="c shown">7</div><div></div></div></div></div><div class="note" style="margin-top:6px">Vergleiche mit deinem AB und verbessere mit dem <b style="color:#15803d">grünen Stift</b>.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 4 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">a) Rechne über <b>1 Tiger</b>: links 3 → 1 heißt :3, also rechts *3. Dann von 1 auf 4.</div></div><div class="grp"><div class="gh nrh">Nr. 5 Wie viele Fahrten sind nötig? Löse mit einer Tabelle.</div><div class="note" style="margin-bottom:6px">a) Den Zwischenschritt in der Mitte wählst du selbst (z. B. über 1 Lkw).</div><div class="dts"><div class="dtw"><div class="gh">a) 6 Lkw</div><div class="dt"><div></div><div class="hd">Lkw</div><div class="hd">Fahrten</div><div></div><div></div><div class="c">5</div><div class="c">12</div><div></div><div class="opl"><input type="text" class="op"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op"></div><div></div><input type="text" class="cell"><input type="text" class="cell"><div></div><div class="opl"><input type="text" class="op"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op"></div><div></div><div class="c">6</div><input type="text" class="cell"><div></div></div></div><div class="dtw showw"><div class="gh">b) 3 Lkw <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Lkw</div><div class="hd">Fahrten</div><div></div><div></div><div class="c">4</div><div class="c">18</div><div></div><div class="opl"><div class="op given shown">: 4</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">· 4</div></div><div></div><div class="c">1</div><div class="c shown">72</div><div></div><div class="opl"><div class="op given shown">· 3</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 3</div></div><div></div><div class="c">3</div><div class="c shown">24</div><div></div></div></div><div class="dtw showw"><div class="gh">c) 9 Lkw <span class="lsg">Lösung</span></div><div class="dt fixed"><div></div><div class="hd">Lkw</div><div class="hd">Fahrten</div><div></div><div></div><div class="c">8</div><div class="c">18</div><div></div><div class="opl"><div class="op given shown">: 8</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">· 8</div></div><div></div><div class="c">1</div><div class="c shown">144</div><div></div><div class="opl"><div class="op given shown">· 9</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><div class="op given shown">: 9</div></div><div></div><div class="c">9</div><div class="c shown">16</div><div></div></div></div></div><div class="note" style="margin-top:6px">Vergleiche mit deinem AB und verbessere mit dem <b style="color:#15803d">grünen Stift</b>.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 5 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">a) Lege eine Tabelle <i>Lkw | Fahrten</i> an und rechne z. B. über 1 Lkw: 1 Lkw bräuchte 5 · 12 = 60 Fahrten.</div></div>
+    <button onclick="check('t1')">Alles prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t2">
+  <summary><div class="nr"><span>2</span></div><div class="title">Buch S. 65 Nr. 3<small>Radtour von Aachen nach Trier</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="grp sc"><div class="gh">a) Ergänze den Satz:</div>
+<div class="start">Die Zuordnung ist antiproportional, denn bei einer Verdopplung der Tage …</div>
+<textarea rows="2" placeholder="… schreibe hier weiter"></textarea>
+<div class="scfb note"></div></div><div class="grp"><div class="gh">b) Fertige die Wertetabelle an.</div><table class="ht"><tr><th>Anzahl t an Tagen</th><td>2</td><td>3</td><td>6</td><td>12</td></tr><tr><th>Tagesetappe s (in km)</th><td><input type="text" class="tcell" data-a="126"></td><td><input type="text" class="tcell" data-a="84"></td><td><input type="text" class="tcell" data-a="42"></td><td><input type="text" class="tcell" data-a="21"></td></tr></table></div><div class="grp"><div class="gh">c) Gib die Antiproportionalitätskonstante an und beschreibe ihre Bedeutung.</div><div class="ln"><span class="lab">Antiproportionalitäts&shy;konstante p =</span><input type="text" data-a="252"><span class="unit"></span></div></div><div class="grp mc" data-c="0"><div class="gh" style="font-weight:500">Was bedeutet p = 252 bei der Radtour? Kreuze an.</div>
+<label class="opt"><input type="radio" name="m3c" value="0"><span>Die Länge der ganzen Strecke von Aachen nach Trier (252 km).</span></label>
+<label class="opt"><input type="radio" name="m3c" value="1"><span>Die Anzahl der Tage, die Familie Schmitz unterwegs ist.</span></label>
+<label class="opt"><input type="radio" name="m3c" value="2"><span>Die Strecke, die die Familie an einem einzigen Tag fährt.</span></label>
+<div class="note">Notiere die richtige Antwort im Heft.</div></div><div class="grp"></div><div class="grp"><div class="gh">d) Notiere die Formel der Zuordnung.</div><div class="note" style="margin:0 0 4px 0">Die Formel lautet allgemein y = p : x. Schau auf die Zuordnung: <b>Anzahl t an Tagen → Tagesetappe s</b>.<br>Hier ist <b>y = s</b> und <b>x = t</b>.</div>
+<div class="ln"><span class="lab">s =</span><input type="text" class="wide" data-a="252:t"><span class="unit">(z. B. 100:t)</span></div></div>
+    
+    <button onclick="check('t2')">Prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t2b">
+  <summary><div class="nr"><span>3</span></div><div class="title">Buch S. 65 Nr. 4<small>Wertetabellen ergänzen</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<p class="note" style="margin-top:0">Trage die Rechenschritte (z. B. <b>:7</b> oder <b>*5</b>) in die Kästchen links und rechts ein und ergänze die Tabelle. Für <b>mal</b> schreibst du <b>*</b> oder <b>·</b>, für <b>geteilt</b> schreibst du <b>:</b> (z. B. *5 oder :7).</p><div class="dts"><div class="dtw"><div class="gh">a)</div><div class="dt"><div></div><div class="hd">l</div><div class="hd">Anzahl</div><div></div><div></div><div class="c">0,7</div><div class="c">30</div><div></div><div class="opl"><input type="text" class="op" placeholder=""></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><div class="c">0,1</div><input type="text" class="cell"><div></div><div class="opl"><input type="text" class="op" placeholder=""></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><div class="c">0,5</div><input type="text" class="cell"><div></div></div></div><div class="dtw"><div class="gh">b)</div><div class="dt"><div></div><div class="hd">h</div><div class="hd">km/h</div><div></div><div></div><div class="c">2½</div><div class="c">120</div><div></div><div class="opl"><div class="op given">: 5</div></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><input type="text" class="cell"><input type="text" class="cell"><div></div><div class="opl"><input type="text" class="op" placeholder=""></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><div class="c">4</div><input type="text" class="cell"><div></div></div></div><div class="dtw"><div class="gh">c)</div><div class="dt"><div></div><div class="hd">Tage</div><div class="hd">Anzahl</div><div></div><div></div><div class="c">49</div><div class="c">9</div><div></div><div class="opl"><input type="text" class="op" placeholder=""></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><input type="text" class="cell"><input type="text" class="cell"><div></div><div class="opl"><input type="text" class="op" placeholder=""></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" placeholder=""></div><div></div><div class="c">21</div><input type="text" class="cell"><div></div></div></div></div><p class="note">Bei c) darfst du den Zwischenschritt selbst wählen. Dein passendes Beispiel zu jeder Tabelle schreibst du ins Heft.</p>
+    <button onclick="check('t2b')">Prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t3">
+  <summary><div class="nr"><span>4</span></div><div class="title">Buch S. 66 Nr. 5<small>Kekse und Kalorien</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="grp puzzle" data-n="5"><div class="gh">a) Schiebe die Wortteile zur richtigen Begründung zusammen.</div>
+<div class="note" style="margin-bottom:6px">Tippe die Teile der Reihe nach an. Tippst du einen Teil im Satz an, kommt er zurück. Achtung: Ein Teil passt nicht!</div>
+<div class="answer"></div><div class="pool"><button type="button" class="chip" data-i="4" onclick="chip(this)">der Kalorien enthält.</button><button type="button" class="chip" data-i="0" onclick="chip(this)">Die Zuordnung ist antiproportional,</button><button type="button" class="chip" data-i="x" onclick="chip(this)">das Doppelte (das Dreifache, das Vierfache)</button><button type="button" class="chip" data-i="3" onclick="chip(this)">nur die Hälfte (ein Drittel, ein Viertel)</button><button type="button" class="chip" data-i="1" onclick="chip(this)">weil eine einzelne Portion</button><button type="button" class="chip" data-i="2" onclick="chip(this)">bei doppelt (dreimal, viermal) so vielen Portionen</button></div><div class="pzfb note"></div>
+<div class="note">Schreibe den fertigen Satz ins Heft.</div></div>
+<div class="grp"><div class="gh">b) Berechne mithilfe eines Dreisatzes, wie viele Kalorien eine Portion bei 5 Portionen hat.</div><div class="note" style="margin-bottom:6px">Den Zwischenschritt in der Mitte wählst du selbst (z. B. 1 oder 30 Portionen). Für mal schreibst du * oder ·, für geteilt :.</div><div class="dts"><div class="dtw"><div class="dt"><div></div><div class="hd">Portionen</div><div class="hd">Kalorien pro Portion</div><div></div><div></div><div class="c">6</div><div class="c">250</div><div></div><div class="opl"><input type="text" class="op"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op"></div><div></div><input type="text" class="cell"><input type="text" class="cell"><div></div><div class="opl"><input type="text" class="op"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op"></div><div></div><div class="c">5</div><input type="text" class="cell"><div></div></div></div></div></div>
+    <button onclick="check('t3')">Prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t4">
+  <summary><div class="nr"><span>5</span></div><div class="title">Arbeitsheft S. 25<small>Lottogewinn, Maler, Lösungswort</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="note" style="margin-bottom:8px">In die Kästchen schreibst du die Rechenschritte: <b>*</b> oder <b>·</b> für mal, <b>:</b> für geteilt (z. B. *5 oder :7).</div>
+<div class="grp"><div class="gh nrh">Nr. 1 Lottogewinn (120 000 €)</div><div class="gh" style="font-weight:600;margin-top:4px">a) Ergänze die Lücke.</div><div class="gapline">Die Zuordnung <i>Anzahl der Personen in der Tippgemeinschaft → Gewinn pro Person (in €)</i> ist antiproportional, weil bei doppelter/dreifacher Personenanzahl jeder <input type="text" class="gapin" data-re="^(nur )?(halb so viel|die hälfte) ?(/|oder|bzw\.?|,|und)? ?(nur )?(ein drittel|ein drittel so viel)$" placeholder="…"> erhält.</div><div class="dts one"><div class="dtw"><div class="gh">b) Ergänze die Tabelle.</div><div class="dt fixed fan"><div></div><div class="hd">Personen</div><div class="hd">Gewinn pro Person (€)</div><div></div><div></div><div class="c">1</div><div class="c">120000</div><div></div><div class="opl" style="--k:1"><input type="text" class="op" data-f="2"></div><div class="c">2</div><input type="text" class="tcell" data-a="60000"><div class="opr" style="--k:1"><input type="text" class="op" data-f="0.5"></div><div class="opl" style="--k:2"><input type="text" class="op" data-f="4"></div><div class="c">4</div><input type="text" class="tcell" data-a="30000"><div class="opr" style="--k:2"><input type="text" class="op" data-f="0.25"></div><div class="opl" style="--k:3"><input type="text" class="op" data-f="6"></div><div class="c">6</div><input type="text" class="tcell" data-a="20000"><div class="opr" style="--k:3"><input type="text" class="op" data-f="0.16666666666666666"></div><div class="opl" style="--k:4"><input type="text" class="op" data-f="10"></div><div class="c">10</div><input type="text" class="tcell" data-a="12000"><div class="opr" style="--k:4"><input type="text" class="op" data-f="0.1"></div></div><div class="note">Rechenschritte immer von der ersten Zeile aus (z. B. *2 und :2).</div></div></div><div class="ln"><span class="lab">c) y =</span><input type="text" class="wide" data-a="120000:x"><span class="unit"></span></div><div class="dsol"><b>d) Beschrifte die Achsen und zeichne den Graphen ins Arbeitsheft.</b><br><button class="small" onclick="this.nextElementSibling.classList.toggle('show')">Lösung d) anzeigen</button><div class="box sol"><svg viewBox="-6 0 406 294" width="406" height="294" style="max-width:100%;background:#fff;border-radius:8px"><line x1="50" x2="372" y1="213.3" y2="213.3" stroke="#e5e7eb"/><line x1="50" x2="372" y1="176.7" y2="176.7" stroke="#e5e7eb"/><line x1="50" x2="372" y1="140.0" y2="140.0" stroke="#e5e7eb"/><line x1="50" x2="372" y1="103.3" y2="103.3" stroke="#e5e7eb"/><line x1="50" x2="372" y1="66.7" y2="66.7" stroke="#e5e7eb"/><line x1="50" x2="372" y1="30.0" y2="30.0" stroke="#e5e7eb"/><line x1="50" y1="250" x2="388" y2="250" stroke="#374151" stroke-width="1.8"/><polygon points="394,250 384,245 384,255" fill="#374151"/><line x1="50" y1="250" x2="50" y2="12" stroke="#374151" stroke-width="1.8"/><polygon points="50,6 45,16 55,16" fill="#374151"/><line x1="45" x2="55" y1="213.3" y2="213.3" stroke="#374151" stroke-width="1.5"/><text x="41" y="217.3" font-size="11" text-anchor="end" fill="#374151">20.000</text><line x1="45" x2="55" y1="176.7" y2="176.7" stroke="#374151" stroke-width="1.5"/><text x="41" y="180.7" font-size="11" text-anchor="end" fill="#374151">40.000</text><line x1="45" x2="55" y1="140.0" y2="140.0" stroke="#374151" stroke-width="1.5"/><text x="41" y="144.0" font-size="11" text-anchor="end" fill="#374151">60.000</text><line x1="45" x2="55" y1="103.3" y2="103.3" stroke="#374151" stroke-width="1.5"/><text x="41" y="107.3" font-size="11" text-anchor="end" fill="#374151">80.000</text><line x1="45" x2="55" y1="66.7" y2="66.7" stroke="#374151" stroke-width="1.5"/><text x="41" y="70.7" font-size="11" text-anchor="end" fill="#374151">100.000</text><line x1="45" x2="55" y1="30.0" y2="30.0" stroke="#374151" stroke-width="1.5"/><text x="41" y="34.0" font-size="11" text-anchor="end" fill="#374151">120.000</text><line x1="94" x2="94" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="94" y="269" font-size="11" text-anchor="middle" fill="#374151">2</text><line x1="138" x2="138" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="138" y="269" font-size="11" text-anchor="middle" fill="#374151">4</text><line x1="182" x2="182" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="182" y="269" font-size="11" text-anchor="middle" fill="#374151">6</text><line x1="226" x2="226" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="226" y="269" font-size="11" text-anchor="middle" fill="#374151">8</text><line x1="270" x2="270" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="270" y="269" font-size="11" text-anchor="middle" fill="#374151">10</text><line x1="314" x2="314" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="314" y="269" font-size="11" text-anchor="middle" fill="#374151">12</text><line x1="358" x2="358" y1="245" y2="255" stroke="#374151" stroke-width="1.5"/><text x="358" y="269" font-size="11" text-anchor="middle" fill="#374151">14</text><text x="44" y="266" font-size="11" text-anchor="end" fill="#374151">0</text><path d="M72.0,30.0 L74.2,50.0 L76.4,66.7 L78.6,80.8 L80.8,92.9 L83.0,103.3 L85.2,112.5 L87.4,120.6 L89.6,127.8 L91.8,134.2 L94.0,140.0 L96.2,145.2 L98.4,150.0 L100.6,154.3 L102.8,158.3 L105.0,162.0 L107.2,165.4 L109.4,168.5 L111.6,171.4 L113.8,174.1 L116.0,176.7 L118.2,179.0 L120.4,181.2 L122.6,183.3 L124.8,185.3 L127.0,187.1 L129.2,188.9 L131.4,190.5 L133.6,192.1 L135.8,193.6 L138.0,195.0 L140.2,196.3 L142.4,197.6 L144.6,198.8 L146.8,200.0 L149.0,201.1 L151.2,202.2 L153.4,203.2 L155.6,204.2 L157.8,205.1 L160.0,206.0 L162.2,206.9 L164.4,207.7 L166.6,208.5 L168.8,209.3 L171.0,210.0 L173.2,210.7 L175.4,211.4 L177.6,212.1 L179.8,212.7 L182.0,213.3 L184.2,213.9 L186.4,214.5 L188.6,215.1 L190.8,215.6 L193.0,216.2 L195.2,216.7 L197.4,217.2 L199.6,217.6 L201.8,218.1 L204.0,218.6 L206.2,219.0 L208.4,219.4 L210.6,219.9 L212.8,220.3 L215.0,220.7 L217.2,221.1 L219.4,221.4 L221.6,221.8 L223.8,222.2 L226.0,222.5 L228.2,222.8 L230.4,223.2 L232.6,223.5 L234.8,223.8 L237.0,224.1 L239.2,224.4 L241.4,224.7 L243.6,225.0 L245.8,225.3 L248.0,225.6 L250.2,225.8 L252.4,226.1 L254.6,226.3 L256.8,226.6 L259.0,226.8 L261.2,227.1 L263.4,227.3 L265.6,227.6 L267.8,227.8 L270.0,228.0 L272.2,228.2 L274.4,228.4 L276.6,228.6 L278.8,228.8 L281.0,229.0 L283.2,229.2 L285.4,229.4 L287.6,229.6 L289.8,229.8 L292.0,230.0 L294.2,230.2 L296.4,230.4 L298.6,230.5 L300.8,230.7 L303.0,230.9 L305.2,231.0 L307.4,231.2 L309.6,231.4 L311.8,231.5 L314.0,231.7 L316.2,231.8 L318.4,232.0 L320.6,232.1 L322.8,232.3 L325.0,232.4 L327.2,232.5 L329.4,232.7 L331.6,232.8 L333.8,232.9 L336.0,233.1 L338.2,233.2 L340.4,233.3 L342.6,233.5 L344.8,233.6 L347.0,233.7 L349.2,233.8 L351.4,233.9 L353.6,234.1 L355.8,234.2 L358.0,234.3" fill="none" stroke="#1e4fb8" stroke-width="2"/><text x="72" y="34.0" font-size="14" text-anchor="middle" fill="#1e4fb8" font-weight="700">×</text><text x="94" y="144.0" font-size="14" text-anchor="middle" fill="#1e4fb8" font-weight="700">×</text><text x="138" y="199.0" font-size="14" text-anchor="middle" fill="#1e4fb8" font-weight="700">×</text><text x="182" y="217.3" font-size="14" text-anchor="middle" fill="#1e4fb8" font-weight="700">×</text><text x="270" y="232.0" font-size="14" text-anchor="middle" fill="#1e4fb8" font-weight="700">×</text><text x="60" y="16" font-size="11" fill="#0f172a">Gewinn (in €)</text><text x="392" y="286" font-size="11" text-anchor="end" fill="#0f172a">Anzahl Personen</text></svg><br>x-Achse: <b>Anzahl Personen</b> · y-Achse: <b>Gewinn (in €)</b>. Die Punkte aus der Tabelle werden eingetragen. Der Graph heißt <b>Hyperbel</b>.</div></div><div class="ln"><span class="lab">Der Graph heißt</span><input type="text" class="wide" data-a="Hyperbel"><span class="unit"></span></div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 1 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">a) Doppelt so viele Personen → bekommt jeder mehr oder weniger? Wie viel?<br>b) Von 1 auf 2 Personen: links *2, rechts :2. c) p = 1 · 120 000.</div></div>
+<div class="grp"><div class="gh nrh">Nr. 2 Innenanstrich (6 Maler brauchen 8 Stunden)</div><div class="dsol" style="margin-top:2px"><b>a) Gib eine passende Zuordnung an und begründe, dass sie in sinnvollen Grenzen antiproportional ist.</b> <span class="note">(ins Arbeitsheft)</span><br><button class="small" onclick="this.nextElementSibling.classList.toggle('show')">Lösung a) anzeigen</button><div class="box sol">Die Zuordnung <b>Anzahl der Maler → Arbeitszeit (in h)</b> ist antiproportional, weil doppelt (dreimal, …) so viele (gleich schnell arbeitende) Maler nur die Hälfte (ein Drittel, …) der Arbeitszeit benötigen.<br>Wenn z. B. nur halb so viele (gleich schnelle) Maler eingesetzt sind, benötigen sie die doppelte Arbeitszeit.</div></div><div class="note" style="margin-bottom:6px">b) Ergänze die Wertetabelle.</div><table class="ht "><tr><th>Anzahl an Malern</th><td>3</td><td>4</td><td>6</td><td>8</td><td>12</td></tr><tr><th>Arbeitszeit (in h)</th><td><input type="text" class="tcell" data-a="16"></td><td><input type="text" class="tcell" data-a="12"></td><td><input type="text" class="tcell" data-a="8"></td><td><input type="text" class="tcell" data-a="6"></td><td><input type="text" class="tcell" data-a="4"></td></tr></table><div class="ln"><span class="lab">c) p =</span><input type="text" data-a="48"><span class="unit"></span></div><div class="ln"><span class="lab">&nbsp;&nbsp;&nbsp;&nbsp;y =</span><input type="text" class="wide" data-a="48:x"><span class="unit"></span></div><div class="note">d) schreibst du ins Arbeitsheft.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 2 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">6 Maler · 8 h = <b>48</b> Arbeitsstunden insgesamt. Arbeitszeit = 48 : Anzahl der Maler.</div></div>
+<div class="grp"><div class="gh nrh">Nr. 3 Fülle die Lücken.</div><div class="dts four"><div class="dtw"><div class="gh">a) Baustelle</div><div class="dt fixed"><div></div><div class="hd">Planier&shy;raupen</div><div class="hd">Arbeitszeit (in h)</div><div></div><div></div><div class="c">5</div><div class="c">20</div><div></div><div class="opl"><input type="text" class="op" data-f="0.2"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="5"></div><div></div><input type="text" class="tcell" data-a="1"><input type="text" class="tcell" data-a="100"><div></div><div class="opl"><input type="text" class="op" data-f="4"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.25"></div><div></div><div class="c">4</div><input type="text" class="tcell" data-a="25"><div></div></div></div><div class="dtw"><div class="gh">b) Fruchtsaft</div><div class="dt fixed"><div></div><div class="hd">Packungs&shy;inhalt (in l)</div><div class="hd">Packungen</div><div></div><div></div><div class="c">1,5</div><div class="c">650</div><div></div><div class="opl"><input type="text" class="op" data-f="0.3333333333333333"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="3"></div><div></div><input type="text" class="tcell" data-a="0,5"><input type="text" class="tcell" data-a="1950"><div></div><div class="opl"><input type="text" class="op" data-f="4"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.25"></div><div></div><div class="c">2</div><input type="text" class="tcell" data-a="487,5"><div></div></div></div><div class="dtw"><div class="gh">c) Tulpensträuße</div><div class="dt fixed"><div></div><div class="hd">Tulpen pro Strauß</div><div class="hd">Sträuße</div><div></div><div></div><div class="c">15</div><div class="c">8</div><div></div><div class="opl"><input type="text" class="op" data-f="2"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.5"></div><div></div><input type="text" class="tcell" data-a="30"><input type="text" class="tcell" data-a="4"><div></div><div class="opl"><input type="text" class="op" data-f="0.3333333333333333"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="3"></div><div></div><div class="c">10</div><input type="text" class="tcell" data-a="12"><div></div></div></div><div class="dtw"><div class="gh">d) Parkgestaltung</div><div class="dt fixed"><div></div><div class="hd">Gärtner</div><div class="hd">Arbeits&shy;tage</div><div></div><div></div><div class="c">14</div><div class="c">18</div><div></div><div class="opl"><input type="text" class="op" data-f="0.14285714285714285"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="7"></div><div></div><input type="text" class="tcell" data-a="2"><input type="text" class="tcell" data-a="126"><div></div><div class="opl"><input type="text" class="op" data-f="4"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.25"></div><div></div><div class="c">8</div><input type="text" class="tcell" data-a="31,5"><div></div></div></div></div><div class="ln"><span class="lab">Lösungswort</span><input type="text" class="wide" data-w="SUPERGELOEST"><span class="unit"></span></div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 3 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">Links und rechts rechnest du immer umgekehrt. Deine Ergebnisse findest du auf den Kärtchen – die Buchstaben ergeben das Lösungswort.</div></div>
+<button onclick="check('t4')">Alles prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t5">
+  <summary><div class="nr"><span>★</span></div><div class="title">Buch S. 67 Nr. 12<span class="extra">ZUSATZ</span><small>Kreuzfahrt</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="grp"><div class="gh">a)</div><div class="ln"><span class="lab">Vorrat reicht noch etwa</span><input type="text" data-a="9,8|10"><span class="unit">Tage</span></div></div><div class="grp"><div class="gh">b)</div><div class="ln"><span class="lab">Zusätzliche Personen</span><input type="text" data-a="174"><span class="unit"></span></div></div>
+    <button onclick="check('t5')">Prüfen</button><span class="fb"></span>
+  </div>
+</details>
+<details class="card task" id="t6">
+  <summary><div class="nr"><span>★</span></div><div class="title">Arbeitsheft S. 26<span class="extra">ZUSATZ</span><small>Wurstdosen, Fehler finden, LED-Lampe, ja oder nein?</small></div><span class="chev">▸</span></summary>
+  <div class="body">
+<div class="note" style="margin-bottom:8px">In die Kästchen schreibst du die Rechenschritte: <b>*</b> oder <b>·</b> für mal, <b>:</b> für geteilt (z. B. *5 oder :7).</div>
+<div class="grp"><div class="gh nrh">Nr. 4 60 Wurstdosen in einem Karton</div><div class="note" style="margin-bottom:6px">a) Fülle die Tabelle aus.</div><table class="ht "><tr><th>Dosen pro Schicht</th><td>6</td><td><input type="text" class="tcell" data-a="5"></td><td><input type="text" class="tcell" data-a="4"></td><td><input type="text" class="tcell" data-a="10"></td><td>20</td><td>30</td></tr><tr><th>Anzahl Schichten</th><td><input type="text" class="tcell" data-a="10"></td><td>12</td><td>15</td><td>6</td><td><input type="text" class="tcell" data-a="3"></td><td><input type="text" class="tcell" data-a="2"></td></tr></table><div class="note">b) Die Begründung schreibst du ins Arbeitsheft.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 4 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">Es sind immer 60 Dosen: Dosen pro Schicht · Anzahl Schichten = 60.</div></div>
+<div class="grp"><div class="gh nrh">Nr. 5 Finde den Fehler und korrigiere ihn.</div><div class="note" style="margin-bottom:6px">a)</div><table class="ht "><tr><th>x</th><td>3</td><td>9</td><td>12</td><td>18</td><td>22</td></tr><tr><th>y</th><td>12</td><td>4</td><td>3</td><td>2</td><td>1,5</td></tr></table><div class="ln"><span class="lab">Falscher Wert:</span><input type="text" data-a="22"><span class="unit"></span></div><div class="ln"><span class="lab">Richtiger Wert:</span><input type="text" data-a="24"><span class="unit"></span></div><div class="ln"><span class="lab">p =</span><input type="text" data-a="36"><span class="unit"></span></div><div class="ln"><span class="lab">y =</span><input type="text" class="wide" data-a="36:x"><span class="unit"></span></div><div class="note" style="margin:10px 0 6px">b)</div><table class="ht "><tr><th>x</th><td>5</td><td>10</td><td>15</td><td>20</td><td>45</td></tr><tr><th>y</th><td>3,6</td><td>1,8</td><td>1,2</td><td>0,8</td><td>0,4</td></tr></table><div class="ln"><span class="lab">Falscher Wert:</span><input type="text" data-a="20"><span class="unit"></span></div><div class="ln"><span class="lab">Richtiger Wert:</span><input type="text" data-a="22,5"><span class="unit"></span></div><div class="ln"><span class="lab">p =</span><input type="text" data-a="18"><span class="unit"></span></div><div class="ln"><span class="lab">y =</span><input type="text" class="wide" data-a="18:x"><span class="unit"></span></div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 5 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">Rechne in jeder Spalte x · y. In welcher Spalte kommt etwas anderes heraus als in den anderen?</div></div>
+<div class="grp"><div class="gh nrh">Nr. 6 LED-Lampe (3 Stunden pro Tag → 10 000 Tage)</div><div class="dts one"><div class="dtw"><div class="gh">a) Ergänze die Wertetabelle.</div><div class="dt fixed"><div></div><div class="hd">Leuchtzeit (in h pro Tag)</div><div class="hd">Lebensdauer (in Tagen)</div><div></div><div></div><div class="c">2</div><input type="text" class="tcell" data-a="15000"><div></div><div class="opl"><input type="text" class="op" data-f="1.5"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.6666666666666666"></div><div></div><div class="c">3</div><div class="c">10000</div><div></div><div class="opl"><input type="text" class="op" data-f="2"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.5"></div><div></div><div class="c">6</div><input type="text" class="tcell" data-a="5000"><div></div><div class="opl"><input type="text" class="op" data-f="2"></div><div class="sep"></div><div class="sep"></div><div class="opr"><input type="text" class="op" data-f="0.5"></div><div></div><div class="c">12</div><input type="text" class="tcell" data-a="2500"><div></div></div></div></div><div class="ln"><span class="lab">b) y =</span><input type="text" class="wide" data-a="30000:x"><span class="unit"></span></div><div class="note">c) Den Graphen zeichnest du ins Arbeitsheft.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 6 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">p = 3 · 10 000 = 30 000. Lebensdauer = 30 000 : Leuchtzeit.</div></div>
+<div class="grp"><div class="gh nrh">Nr. 7 Antiproportional? Schreibe ja oder nein.</div><table class="ht left"><tr><th>Zuordnung</th><th>antiproportional?</th></tr><tr><td>a) 1 kg Vogelfutter: <i>Anzahl der Vögel → Anzahl an Tagen, für die das Futter reicht</i></td><td><input type="text" class="tcell" data-a="ja"></td></tr><tr><td>b) 500 l Öltank, 50 l pro min: <i>Zeit (in min) → Ölmenge im Tank (in l)</i></td><td><input type="text" class="tcell" data-a="nein"></td></tr><tr><td>c) 5 kg Marmelade: <i>Größe der Gläser → Anzahl der Gläser</i></td><td><input type="text" class="tcell" data-a="ja"></td></tr></table><div class="note">Die Voraussetzungen und die Begründung schreibst du ins Arbeitsheft.</div><div class="grpcheck"><button class="small" onclick="checkGrp(this)">Nr. 7 prüfen</button><button class="small tipb" onclick="this.closest('.grp').querySelector(':scope > .gtip').classList.toggle('show')">💡 Tipp</button></div><span class="fb2"></span><div class="box tip gtip">Prüfe immer: Gehört zum Doppelten wirklich die Hälfte? Beim Öltank: Wie viel ist nach 1 Minute und nach 2 Minuten noch drin?</div></div>
+<button onclick="check('t6')">Alles prüfen</button><span class="fb"></span>
+  </div>
+</details>
+
+<footer>Mathematik Klasse 7</footer>
+</main>
+
+<script>
+(function(){const X=x=>34+x*2.2,Y=y=>170-y*7.2;let d='';
+  for(let x=9;x<=115;x+=1)d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(180/x).toFixed(1);
+  document.getElementById('hyp').setAttribute('d',d);
+  document.getElementById('pts').innerHTML=[[10,18],[15,12],[30,6],[45,4],[60,3],[90,2]].map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="3.5"/>`).join('');})();
+const T=(r)=>'<table>'+r.map((x,i)=>'<tr>'+x.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')+'</table>';
+const HELP={
+t1:{tip:`Nutze die 💡-Tipps bei den einzelnen Nummern.`,
+sol:[
+['Nr. 1',`2 → 10 min, 4 → <b>5 min</b> (· 2 | : 2). Die vier Mädchen brauchen 5 Minuten.`],
+['Nr. 2a',`3 → 60, 9 → <b>20 min</b> (· 3 | : 3)`],
+['Nr. 4a',`3 → 8 (: 3 | · 3) 1 → 24 (· 4 | : 4) 4 → <b>6 Tage</b>`],
+['Nr. 5a',`5 → 12 (: 5 | · 5) 1 → 60 (· 6 | : 6) 6 → <b>10 Fahrten</b>`]]},
+t2:{tip:`<b>a) Begründen:</b> Überlege, was passiert, wenn die Familie <b>doppelt so viele Tage</b> Zeit hat. Muss sie dann pro Tag mehr oder weniger fahren? Wie viel?<br>
+<b>b)</b> Die ganze Strecke bleibt gleich: 6 Tage · 42 km. Teile sie durch die Anzahl der Tage.<br>
+<b>c) Antiproportionalitätskonstante – was ist das?</b> Das ist das <b>Produkt, das immer gleich ist</b>: p = x · y.<br>Rechne für ein Wertepaar Tage · km, z. B. 6 · 42. Was bedeutet diese Zahl bei der Radtour?<br><b>d)</b> Denk an y = p : x. Hier ist y = s und x = t.`,
+sol:[
+['a)',`Die Zuordnung ist antiproportional, denn bei einer Verdopplung der Tage muss Familie Schmitz durchschnittlich nur halb so weit täglich radeln.`],
+['b)',`${T([['Anzahl t an Tagen','2','3','6','12'],['Tagesetappe s (in km)','126','84','42','21']])}`],
+['c)',`Die Antiproportionalitätskonstante ist p = 6 · 42 = <b>252</b>. Sie gibt die Länge der Gesamtstrecke (in km) an.<br>(Nicht: die Anzahl der Tage oder die Strecke an einem Tag.)`],
+['d)',`Allgemein: y = p : x. Die Zuordnung ist <i>Anzahl t an Tagen → Tagesetappe s</i>, hier ist also y = s und x = t.<br><b>s = 252 : t</b>`]]},
+t2b:{tip:`Berechne zuerst das Produkt p = x · y aus der vollständigen Zeile. Dann gilt: y = p : x.<br>
+Oder mit Dreisatz: a) 0,7 : 7 = 0,1 &nbsp; b) 2,5 : 5 = 0,5 &nbsp; c) 49 : 7 = 7`,
+sol:[
+['a)',`0,7 → 30 &nbsp; (: 7 | · 7) &nbsp; 0,1 → <b>210</b> &nbsp; (· 5 | : 5) &nbsp; 0,5 → <b>42</b><br>
+Beispiel: Beim Abfüllen einer bestimmten Menge Apfelsaft: <i>Fassungsvermögen einer Flasche (in l) → Anzahl benötigter Flaschen</i>`],
+['b)',`2½ h → 120 &nbsp; (: 5 | · 5) &nbsp; ½ h → <b>600</b> &nbsp; (· 8 | : 8) &nbsp; 4 h → <b>75</b><br>
+Beispiel: <i>Fahrzeit für eine bestimmte Strecke (in h) → Durchschnittsgeschwindigkeit (in km/h)</i>`],
+['c)',`49 → 9 &nbsp; (: 7 | · 7) &nbsp; 7 → 63 &nbsp; (· 3 | : 3) &nbsp; 21 → <b>21</b><br>
+Beispiel: <i>Zeit, bis der Vorrat an Bonbons aufgebraucht ist (in Tagen) → Anzahl an Bonbons, die täglich gegessen werden</i>`]]},
+t3:{tip:`<b>a)</b> Überlege: Was passiert mit den Kalorien pro Portion, wenn du die Packung in <b>doppelt so viele</b> Portionen teilst? Werden es mehr oder weniger – und wie viel? Und was bleibt dabei immer gleich?<br><b>b)</b> Die ganze Packung bleibt gleich. Rechne z. B. über 1 Portion: Wie viele Kalorien hat dann die ganze Packung?`,
+sol:[
+['a)',`Die Zuordnung ist antiproportional, weil eine einzelne Portion bei doppelt (dreimal, viermal) so vielen Portionen nur die Hälfte (ein Drittel, ein Viertel) der Kalorien enthält.`],
+['b)',`${T([['Portionen','6','1','5'],['Kalorien','250','1500','<b>300</b>']])}: 6 | · 6 und · 5 | : 5 → 6 · 250 = 1500, 1500 : 5 = 300.<br>Wenn man die Packung in fünf gleich große Portionen teilt, hat jede Portion 300 Kalorien.<br><span class="note">Auch ein anderer Zwischenschritt ist richtig, z. B. 30 Portionen → 50 Kalorien.</span>`]]},
+t4:{tip:`<b>Nr. 1:</b> a) Doppelt so viele Personen → jeder bekommt …? Dreimal so viele → …?<br>b)–c) 120 000 € werden verteilt: y = 120 000 : x.<br>
+<b>Nr. 2:</b> 6 Maler · 8 h = 48 Arbeitsstunden insgesamt.<br>
+<b>Nr. 3:</b> Rechne jede Lücke aus und such das passende Kärtchen. Die Buchstaben ergeben das Lösungswort.`,
+sol:[
+['Nr. 1',`a) … halb so viel / ein Drittel erhält.
+${T([['Personen','1','2','4','6','10'],['Gewinn (€)','120 000','60 000','30 000','20 000','12 000']])}
+c) y = 120 000 : x &nbsp; d) Hyperbel`],
+['Nr. 2',`a) Anzahl der Maler → Arbeitszeit (in h). Doppelt so viele Maler brauchen nur die Hälfte der Zeit.
+${T([['Maler','3','4','6','8','12'],['Zeit (h)','16','12','8','6','4']])}
+c) p = 6 · 8 = 48; y = 48 : x &nbsp; d) Insgesamt sind 48 Arbeitsstunden nötig.`],
+['Nr. 3',`a) 1 → 100, 4 → 25<br>b) 0,5 → 1950, 2 → 487,5<br>c) 30 → 4, 10 → 12<br>d) 2 → 126, 8 → 31,5<br>Lösungswort: <b>SUPER GELÖST!</b>`]]},
+t5:{tip:`Nach 6 Tagen ist noch Vorrat für 18 − 6 = 12 Tage übrig – für 348 Personen.<br>
+Rechne mit dem Dreisatz über 2 Personen (348 : 174 = 2).<br>Bei b): Wie viele Tage dauert die Fahrt nach Tag 6 noch?`,
+sol:[
+['a)',`18 Tage − 6 Tage = 12 Tage &nbsp;·&nbsp; 348 Personen + 78 Personen = 426 Personen
+${T([['Passagiere','348','2','426'],['Tage (Vorrat)','12','2088','≈ 9,8']])}
+(: 174 | · 174) und (· 213 | : 213). Die Vorräte reichen noch knapp 10 Tage.`],
+['b)',`14 Tage − 6 Tage = 8 Tage
+${T([['Tage (Vorrat)','12','4','8'],['Passagiere','348','1044','522']])}
+(: 3 | · 3) und (· 2 | : 2). 522 − 348 = <b>174</b>. Es könnten noch 174 Personen an Bord genommen werden.`]]},
+t6:{tip:`<b>Nr. 4:</b> Insgesamt sind es immer 60 Dosen: Dosen pro Schicht · Schichten = 60.<br>
+<b>Nr. 5:</b> Rechne in jeder Spalte x · y. Bei welcher Spalte kommt etwas anderes heraus?<br>
+<b>Nr. 6:</b> p = 3 · 10 000.<br>
+<b>Nr. 7:</b> Prüfe: Gehört zum Doppelten wirklich die Hälfte?`,
+sol:[
+['Nr. 4',`a)${T([['Dosen pro Schicht','6','5','4','10','20','30'],['Anzahl Schichten','10','12','15','6','3','2']])}
+b) In der Tabelle werden nur die Zeilen vertauscht. Die Produktgleichheit aller Wertepaare bleibt erhalten.`],
+['Nr. 5',`a) Statt 22 muss dort <b>24</b> stehen (24 · 1,5 = 36). p = 9 · 4 = <b>36</b>, y = 36 : x<br>
+b) Statt 20 muss dort <b>22,5</b> stehen (22,5 · 0,8 = 18). p = 10 · 1,8 = <b>18</b>, y = 18 : x`],
+['Nr. 6',`a) Leuchtzeit (in h pro Tag) → Lebensdauer (in Tagen)${T([['Leuchtzeit (h)','2','3','6','12'],['Lebensdauer (Tage)','15 000','10 000','5 000','2 500']])}
+b) y = 30 000 : x<br>
+c) Der Graph ist eine Hyperbel. Die Punkte darf man verbinden, weil die Lampe auch jeden anderen Zeitraum pro Tag leuchten kann.`],
+['Nr. 7',`a) <b>ja</b>, wenn die Vögel alle gleich viel fressen.<br>
+b) <b>nein</b> &nbsp; c) <b>ja</b>, wenn die Gläser die gleiche Füllmenge haben.<br>
+Nicht antiproportional ist b): Nach 2 Minuten sind noch 500 l − 2 · 50 l = 400 l im Tank. 400 l ist aber nicht die Hälfte von 500 l.
+Der doppelten Zeit wird also nicht die Hälfte der Ölmenge zugeordnet.`]]}
+};
+document.querySelectorAll('.task').forEach(t=>{
+  const h=HELP[t.id];if(!h)return;
+  t.querySelector('.tip-note')?.remove();
+  const fb=t.querySelector('.fb');
+  const parts=h.sol.map((p,k)=>`<button class="ghost solbtn part" onclick="showPart(this,${k})">${p[0]}</button>`).join('');
+  fb.insertAdjacentHTML('afterend',`<div class="helpbar">
+    <button class="ghost" onclick="tog(this,'tip')">💡 Tipp</button>
+    <span class="sl">✅ Lösung zu:</span>${parts}
+    </div><div class="box notyet">Diese Aufgabe wurde noch nicht gelöst. Rechne und begründe zuerst im Heft oder Arbeitsheft, trage deine Ergebnisse ein und klicke auf <b>Prüfen</b>. Danach kannst du die Lösung ansehen.</div>
+    <div class="box tip">${h.tip}</div>`+h.sol.map((p,k)=>`<div class="box sol" data-k="${k}"><b>${p[0]}</b><br>${p[1]}</div>`).join(''));
+});
+
+/* Tabs */
+const tasks=[...document.querySelectorAll('.task')];
+const SHORT0={t1:'AB (Lernzeit)',t2:'Buch S. 65 Nr. 3',t2b:'Buch S. 65 Nr. 4',t3:'Buch S. 66 Nr. 5',t4:'AH S. 25',t5:'Zusatz: Buch S. 67 Nr. 12',t6:'Zusatz: AH S. 26'};
+const nav=document.getElementById('tabs');
+tasks.forEach((t,k)=>{t.open=true;const n=t.querySelector('.nr span').textContent;
+  const b=document.createElement('button');b.dataset.t=t.id;
+  const L={t1:['Lernzeit','AB'],t2:['Buch S. 65','Nr. 3'],t2b:['Buch S. 65','Nr. 4'],t3:['Buch S. 66','Nr. 5'],t4:['Arbeitsheft','S. 25'],t5:['Zusatz','Buch S. 67 Nr. 12'],t6:['Zusatz','AH S. 26']}[t.id];
+  b.innerHTML=`<b>${L[0]}</b><span>${L[1]}</span>`;if(t.id==='t5'||t.id==='t6')b.classList.add('zusatz');
+  b.onclick=()=>show(k);nav.appendChild(b);});
+document.querySelector('footer').insertAdjacentHTML('beforebegin','<div id="prevnext"><button id="prev">← Zurück</button><button id="nxt">Weiter →</button></div>');
+let cur=0;
+function show(k){cur=k;tasks.forEach((t,i)=>t.classList.toggle('active',i===k));
+  nav.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===k));
+  document.getElementById('prev').style.visibility=k>0?'visible':'hidden';
+  document.getElementById('nxt').style.visibility=k<tasks.length-1?'visible':'hidden';
+  window.scrollTo({top:0,behavior:'smooth'});}
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('nxt').onclick=()=>show(cur+1);
+tasks.forEach(t=>t.addEventListener('toggle',()=>{if(!t.open)t.open=true;}));
+show(0);
+
+function showPart(btn,k){const body=btn.closest('.body'),t=btn.closest('.task');
+  if(!t.dataset.checked){const n=body.querySelector('.notyet');n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),5000);return;}
+  body.querySelector('.notyet').classList.remove('show');const b=btn.closest('.body').querySelector(`.sol[data-k="${k}"]`);b.classList.toggle('show');btn.classList.toggle('on',b.classList.contains('show'));}
+function tog(btn,cls){btn.closest('.body').querySelector('.'+cls).classList.toggle('show');}
+function norm(v){return String(v).toLowerCase().replace(/\s|€|km\/h|km|min|h/g,'').replace('/',':').replace(',','.');}
+function ok(i){
+  const v=i.value;if(!v.trim())return false;
+  if(i.dataset.re)return new RegExp(i.dataset.re).test(v.trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*\/\s*/g,'/').replace(/\s*\/\s*/,' / ').replace(/ \/ /,'/').replace('/',' / ').replace(/ \/ /,'/'));
+  if(i.dataset.w)return v.toUpperCase().replace(/Ö/g,'OE').replace(/[^A-Z]/g,'')===i.dataset.w;
+  const n=norm(v);
+  return i.dataset.a.split('|').some(a=>{const t=norm(a);
+    if(/^[\d.]+$/.test(n)&&/^[\d.]+$/.test(t))return Math.abs(parseFloat(n)-parseFloat(t))<1e-6;
+    return n===t;});
+}
+
+/* Satz-Prüfung für Nr. 3a: Idee + richtig geschriebene Schlüsselwörter */
+function satz(v){
+  const o=' '+v.replace(/[.,!?;:„“"]/g,' ')+' ', t=o.toLowerCase();
+  if(/doppelt so (weit|viel|lang)/.test(t)&&!/halb/.test(t))return 'Überlege noch einmal: Muss die Familie bei doppelt so vielen Tagen wirklich mehr fahren?';
+  if(/ (halp|halbs|helfte|hälfde|hälvte|helfde|hälte|hälfe)/.test(t))return 'Die Idee stimmt vielleicht – aber achte auf die Rechtschreibung von „halb“ bzw. „Hälfte“.';
+  const half=/ (halb|halbiert|halbieren|hälfte|halbe|halben) /.test(t);
+  const what=/ (weit|weite|strecke|km|kilometer|fahren|radeln|radelt|fährt|fahrt|tagesetappe|etappe|zurücklegen|zurück)/.test(t);
+  if(!half)return 'Hier fehlt noch, um wie viel sich die Strecke pro Tag ändert. (Tipp: halb …)';
+  if(!what)return 'Schreibe dazu, was halbiert wird (z. B. wie weit sie pro Tag fahren muss).';
+  const caps=[[' hälfte ','Hälfte'],[' strecke ','Strecke'],[' tag ','Tag'],[' familie ','Familie'],[' kilometer ','Kilometer'],[' tagesetappe ','Tagesetappe'],[' etappe ','Etappe']];
+  for(const [w,W] of caps) if(o.includes(w))return `Fast! Achte auf die Großschreibung: „${W}“ schreibt man groß.`;
+  return true;
+}
+
+/* Dreisatz-Tabellen (Buch S. 65 Nr. 4) */
+function num(v){v=String(v).trim().replace(/\s/g,'');if(!v)return NaN;
+  v=v.replace('½','.5').replace(/^\.5$/,'0.5');
+  let m=v.match(/^(\d+)(?:\.5)$/); if(m&&v.includes('.5')&&!v.includes(','))return parseFloat(v);
+  m=v.match(/^(\d+)\/(\d+)$/); if(m)return m[1]/m[2];
+  return parseFloat(v.replace(',','.'));}
+function parseOp(v){v=String(v).trim().replace(/\s/g,'');const m=v.match(/^([:*·⋅])(.+)$/i);if(!m)return null;
+  const n=num(m[2]);if(isNaN(n)||n===0)return null;return m[1]===':'?{f:1/n}:{f:n};}
+function checkDT(dt){
+  const kids=[...dt.children];const rows=[],ops=[];
+  // collect rows: every 4 children; data rows at index 1,3,5 (0=head) when interleaved with op rows
+  const groups=[];for(let i=0;i<kids.length;i+=4)groups.push(kids.slice(i,i+4));
+  const data=[groups[1],groups[3],groups[5]],oprs=[groups[2],groups[4]];
+  const val=el=>el.tagName==='INPUT'?num(el.value):num(el.textContent);
+  const X=data.map(g=>val(g[1])),Y=data.map(g=>val(g[2])),p=X[0]*Y[0];
+  let r=0,f=0,e=0;const mark=(el,ok)=>{el.classList.remove('ok','bad');if(el.tagName!=='INPUT')return;if(!el.value.trim()){e++;return;}el.classList.add(ok?'ok':'bad');ok?r++:f++;};
+  data.forEach((g,i)=>{if(i===0)return;
+    const xin=g[1],yin=g[2];
+    if(xin.tagName==='INPUT'){const lo=oprs[i-1][0].firstElementChild;const o=lo.tagName==='INPUT'?parseOp(lo.value):parseOp(lo.textContent);
+      mark(xin, !isNaN(X[i])&&X[i]>0&&(!o||Math.abs(X[i-1]*o.f-X[i])<1e-6||lo.tagName==='INPUT'));}
+    mark(yin, !isNaN(X[i])&&!isNaN(Y[i])&&Math.abs(X[i]*Y[i]-p)<1e-6);});
+  oprs.forEach((g,i)=>{const L=g[0].firstElementChild,R=g[3].firstElementChild;
+    const lo=parseOp(L.tagName==='INPUT'?L.value:L.textContent),ro=parseOp(R.tagName==='INPUT'?R.value:R.textContent);
+    if(L.tagName==='INPUT')mark(L,!!lo&&Math.abs(X[i]*lo.f-X[i+1])<1e-6);
+    if(R.tagName==='INPUT')mark(R,!!ro&&!!lo&&Math.abs(ro.f*lo.f-1)<1e-6&&Math.abs(Y[i]*ro.f-Y[i+1])<1e-6);});
+  return {r,f,e,tot:dt.querySelectorAll('input').length};
+}
+
+/* Satzpuzzle */
+function chip(b){const g=b.closest('.puzzle');const inAns=b.parentElement.classList.contains('answer');
+  (inAns?g.querySelector('.pool'):g.querySelector('.answer')).appendChild(b);g.querySelector('.answer').classList.remove('ok','bad');}
+function checkPuzzle(g){const ids=[...g.querySelectorAll('.answer .chip')].map(c=>c.dataset.i),n=+g.dataset.n,a=g.querySelector('.answer'),m=g.querySelector('.pzfb');
+  a.classList.remove('ok','bad');m.textContent='';if(!ids.length)return 'e';
+  const good=ids.length===n&&ids.every((x,k)=>x===String(k));
+  a.classList.add(good?'ok':'bad');
+  if(!good){m.style.color='var(--bad)';m.textContent=ids.includes('x')?'Ein Teil passt nicht: Enthält eine Portion wirklich mehr Kalorien, wenn es mehr Portionen gibt?':(ids.length<n?'Der Satz ist noch nicht fertig.':'Die Reihenfolge stimmt noch nicht.');}
+  return good?'r':'f';}
+function evaluate(t){
+  const ins=t.querySelectorAll('input[type=text]:not(.cell):not(.op)');let r=0,f=0,e=0;
+  ins.forEach(i=>{
+    if(!i.value.trim()){i.classList.remove('ok','bad');e++;return;}
+    const g=ok(i);i.classList.toggle('ok',g);i.classList.toggle('bad',!g);g?r++:f++;});
+  let tot=ins.length;
+  t.querySelectorAll('.sc').forEach(g=>{tot++;const ta=g.querySelector('textarea'),v=ta.value.trim(),m=g.querySelector('.scfb');
+    ta.classList.remove('ok','bad');m.textContent='';
+    if(!v){e++;return;}
+    const res=satz(v);ta.classList.add(res===true?'ok':'bad');m.textContent=res===true?'':res;
+    m.style.color='var(--bad)';res===true?r++:f++;});
+  t.querySelectorAll('.mc').forEach(g=>{tot++;const sel=g.querySelector('input:checked');
+    g.querySelectorAll('.opt').forEach(o=>o.classList.remove('ok','bad'));
+    if(!sel){e++;return;}const good=sel.value===g.dataset.c;sel.closest('.opt').classList.add(good?'ok':'bad');good?r++:f++;});
+  t.querySelectorAll('.puzzle').forEach(g=>{tot++;const q=checkPuzzle(g);q==='r'?r++:q==='f'?f++:e++;});
+  t.querySelectorAll('input.op[data-f]').forEach(i=>{tot++;i.classList.remove('ok','bad');if(!i.value.trim()){e++;return;}
+    const o=parseOp(i.value),g=!!o&&Math.abs(o.f-parseFloat(i.dataset.f))<1e-6;i.classList.add(g?'ok':'bad');g?r++:f++;});
+  t.querySelectorAll('.dt:not(.fixed)').forEach(d=>{const q=checkDT(d);r+=q.r;f+=q.f;e+=q.e;tot+=q.tot;});
+  return {r,f,e,tot};
+}
+function msgOf(q){const all=q.r===q.tot;
+  if(all)return['Alles richtig! 🎉','var(--ok)'];
+  if(q.r+q.f===0)return['Trage zuerst deine Ergebnisse ein.','var(--muted)'];
+  return[`${q.r} richtig`+(q.f?`, ${q.f} noch nicht richtig`:'')+(q.e?` · ${q.e} noch leer`:''),q.f?'var(--bad)':'var(--muted)'];}
+function finish(t,all){t.classList.toggle('done',all);progress();
+  nav.querySelector(`[data-t="${t.id}"]`).classList.toggle('done',all);
+  t.dataset.checked='1';t.querySelector('.notyet')?.classList.remove('show');}
+function check(id){
+  const t=document.getElementById(id),q=evaluate(t),fb=t.querySelector('.fb'),[m,c]=msgOf(q);
+  fb.textContent=m;fb.style.color=c;
+  if(q.r+q.f===0)return;
+  t.querySelectorAll('.grp').forEach(x=>{if(x.querySelector(':scope > .grpcheck')){const z=evaluate(x);x.dataset.ok=z.r===z.tot?'1':'0';}});
+  finish(t,q.r===q.tot);
+}
+/* Prüfen einzelner Nummern (Arbeitsheft) */
+function silentAll(t){let ok_=true;
+  t.querySelectorAll('input[type=text]:not(.cell)').forEach(i=>{
+    if(i.classList.contains('op')){const o=parseOp(i.value);if(!(o&&Math.abs(o.f-parseFloat(i.dataset.f))<1e-6))ok_=false;}
+    else if(!ok(i))ok_=false;});
+  return ok_;}
+function checkGrp(btn){
+  const g=btn.closest('.grp'),t=btn.closest('.task'),q=evaluate(g),fb=g.querySelector(':scope > .fb2'),[m,c]=msgOf(q);
+  fb.textContent=m;fb.style.color=c;
+  if(q.r+q.f===0)return;
+  g.dataset.ok=q.r===q.tot?'1':'0';
+  const gs=[...t.querySelectorAll('.grp')].filter(x=>x.querySelector(':scope > .grpcheck'));
+  finish(t,gs.every(x=>x.dataset.ok==='1'));
+}
+
+function progress(){
+  const tasks=document.querySelectorAll('.task'),d=document.querySelectorAll('.task.done').length;
+  document.getElementById('bar').style.width=(d/tasks.length*100)+'%';
+}
+</script>
+</body>
+</html>
